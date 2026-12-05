@@ -1,0 +1,147 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <div class="dashboard-header">
+        <h1>My Submissions</h1>
+        <p>Submit completed forensic investigations and track instructor reviews.</p>
+    </div>
+
+    <div class="dashboard-section">
+
+        <h2>Completed Investigations</h2>
+
+        {% if completed_investigations %}
+
+            <div class="submission-list">
+
+                {% for investigation in completed_investigations %}
+
+                    <div class="submission-card">
+
+                        <div class="submission-content">
+
+                            <h3>
+                                {{ case_titles.get(
+                                    investigation['case_id'],
+                                    investigation['case_id']
+                                ) }}
+                            </h3>
+
+                            <p>
+                                Investigator:
+                                {{ investigation['investigator_name'] or 'Not provided' }}
+                            </p>
+
+                            <p>
+                                Status: Completed
+                            </p>
+
+                            {% if investigation['case_id'] in pending_cases %}
+
+                                <span class="submission-status pending">
+                                    Already Submitted – Awaiting Review
+                                </span>
+
+                            {% else %}
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'submit_case',
+                                        case_id=investigation['case_id']
+                                    ) }}"
+                                >
+                                    <button type="submit">
+                                        Submit for Review
+                                    </button>
+                                </form>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="activity-empty">
+                <h3>No Completed Investigations</h3>
+                <p>Complete a forensic investigation before submitting it.</p>
+
+                <a href="{{ url_for('case_library') }}">
+                    Explore Forensic Cases
+                </a>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="dashboard-section">
+
+        <h2>Submission History</h2>
+
+        {% if submissions %}
+
+            <div class="submission-list">
+
+                {% for submission in submissions %}
+
+                    <div class="submission-card">
+
+                        <h3>
+                            {{ case_titles.get(
+                                submission['case_id'],
+                                submission['case_id']
+                            ) }}
+                        </h3>
+
+                        <p>
+                            Reference:
+                            <strong>{{ submission['submission_code'] }}</strong>
+                        </p>
+
+                        <p>
+                            Submitted: {{ submission['submitted_at'] }}
+                        </p>
+
+                        <span class="submission-status
+                            {{ submission['status']|lower }}">
+                            {{ submission['status'] }}
+                        </span>
+
+                        {% if submission['instructor_feedback'] %}
+
+                            <div class="instructor-feedback">
+                                <strong>Instructor Feedback</strong>
+                                <p>{{ submission['instructor_feedback'] }}</p>
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p>You have not submitted any investigations yet.</p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

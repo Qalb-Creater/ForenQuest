@@ -2,6 +2,16 @@
 import os
 import json
 import uuid
+from app.submissions import (
+    submit_investigation,
+    get_student_submissions
+)
+from app.submissions import (
+    submit_investigation,
+    get_student_submissions,
+    get_all_submissions,
+    review_submission
+)
 from app.activity import log_activity, get_recent_activities
 from app.custody import (
     record_custody_event,
@@ -571,6 +581,170 @@ def create_app(test_config=None):
             case_titles=case_titles,
             custody_status=custody_status
         )
+
+
+    # =================================
+    # STUDENT SUBMISSIONS
+    # =================================
+
+    @app.route("/submissions")
+    def student_submissions():
+
+        if "user_id" not in session:
+            flash("Please log in to view your submissions.")
+            return redirect(url_for("login"))
+
+        student_id = str(session["user_id"])
+        db = get_db()
+
+        completed_investigations = db.execute(
+            """
+            SELECT *
+            FROM investigations
+            WHERE student_id = ?
+            AND status = 'Completed'
+            ORDER BY updated_at DESC
+            """,
+            (student_id,)
+        ).fetchall()
+
+        submissions = get_student_submissions(student_id)
+
+        case_titles = {
+            case["id"]: case["title"]
+            for case in CASES
+        }
+
+        pending_cases = {
+            submission["case_id"]
+            for submission in submissions
+            if submission["status"] == "Pending"
+        }
+
+        return render_template(
+            "submissions.html",
+            completed_investigations=completed_investigations,
+            submissions=submissions,
+            case_titles=case_titles,
+            pending_cases=pending_cases
+        )
+
+
+    @app.route("/submit/<case_id>", methods=["POST"])
+    def submit_case(case_id):
+
+        if "user_id" not in session:
+            flash("Please log in before submitting an investigation.")
+            return redirect(url_for("login"))
+
+        # Validate the requested case
+        valid_case_ids = [case["id"] for case in CASES]
+
+        if case_id not in valid_case_ids:
+            flash("Invalid forensic case.")
+            return redirect(url_for("student_submissions"))
+
+        student_id = str(session["user_id"])
+
+        result = submit_investigation(
+            student_id,
+            case_id
+        )
+
+        if result:
+            flash(
+                f"Investigation submitted successfully. "
+                f"Reference: {result['submission_code']}"
+            )
+        else:
+            flash(
+                "Submission failed. Make sure the investigation "
+                "is completed and has not already been submitted."
+            )
+
+        return redirect(url_for("student_submissions"))
+
+    # =================================
+    # INSTRUCTOR REVIEW DASHBOARD
+    # =================================
+
+    @app.route("/instructor/submissions")
+    def instructor_submissions():
+
+        if "user_id" not in session:
+            flash("Please log in first.")
+            return redirect(url_for("login"))
+
+        db = get_db()
+
+        instructor = db.execute(
+            "SELECT role FROM users WHERE id = ?",
+            (session["user_id"],)
+        ).fetchone()
+
+        if not instructor or instructor["role"] != "instructor":
+            flash("Access denied. Instructor privileges required.")
+            return redirect(url_for("student_dashboard"))
+
+        submissions = get_all_submissions()
+
+        case_titles = {
+            case["id"]: case["title"]
+            for case in CASES
+        }
+
+        return render_template(
+            "instructor_submissions.html",
+            submissions=submissions,
+            case_titles=case_titles
+        )
+
+
+    @app.route(
+        "/instructor/review/<int:submission_id>",
+        methods=["POST"]
+    )
+    def instructor_review(submission_id):
+
+        if "user_id" not in session:
+            flash("Please log in first.")
+            return redirect(url_for("login"))
+
+        db = get_db()
+
+        instructor = db.execute(
+            "SELECT role FROM users WHERE id = ?",
+            (session["user_id"],)
+        ).fetchone()
+
+        if not instructor or instructor["role"] != "instructor":
+            flash("Access denied. Instructor privileges required.")
+            return redirect(url_for("student_dashboard"))
+
+        status = request.form.get("status", "").strip()
+        feedback = request.form.get("feedback", "").strip()
+
+        if status not in ("Approved", "Rejected"):
+            flash("Invalid review decision.")
+            return redirect(url_for("instructor_submissions"))
+
+        if not feedback:
+            flash("Please provide instructor feedback.")
+            return redirect(url_for("instructor_submissions"))
+
+        success = review_submission(
+            submission_id=submission_id,
+            instructor_id=session["user_id"],
+            status=status,
+            feedback=feedback
+        )
+
+        if success:
+            flash("Submission reviewed successfully.")
+        else:
+            flash("Submission not found or already reviewed.")
+
+        return redirect(url_for("instructor_submissions"))
 
     # =================================
     # STUDENT DASHBOARD

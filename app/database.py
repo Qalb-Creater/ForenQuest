@@ -71,6 +71,54 @@ def init_db(app):
             )
         """)
 
+
+        # Add role column to existing users table
+        user_columns = db.execute(
+            "PRAGMA table_info(users)"
+        ).fetchall()
+
+        user_column_names = [
+            column["name"] for column in user_columns
+        ]
+
+        if "role" not in user_column_names:
+            db.execute("""
+                ALTER TABLE users
+                ADD COLUMN role TEXT NOT NULL DEFAULT 'student'
+            """)
+
+        # Forensic investigation submissions
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS submissions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                submission_code TEXT NOT NULL UNIQUE,
+                student_id TEXT NOT NULL,
+                case_id TEXT NOT NULL,
+                investigator_name TEXT,
+                findings TEXT,
+                evidence_notes TEXT,
+                answers TEXT,
+                status TEXT NOT NULL DEFAULT 'Pending',
+                instructor_feedback TEXT,
+                reviewed_by INTEGER,
+                submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                reviewed_at TIMESTAMP,
+                FOREIGN KEY (student_id) REFERENCES users(id),
+                FOREIGN KEY (reviewed_by) REFERENCES users(id)
+            )
+        """)
+
+        # Improve submission lookup performance
+        db.execute("""
+            CREATE INDEX IF NOT EXISTS idx_submissions_student
+            ON submissions(student_id, submitted_at)
+        """)
+
+        db.execute("""
+            CREATE INDEX IF NOT EXISTS idx_submissions_status
+            ON submissions(status)
+        """)
+
         # Activity history table
         db.execute("""
             CREATE TABLE IF NOT EXISTS activity_logs (
