@@ -1018,3 +1018,154 @@ button:disabled {
     font-size: 13px;
     font-weight: bold;
 }
+
+/* =================================
+   STUDENT SUBMISSIONS
+================================= */
+
+.submission-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.submission-card {
+    padding: 20px;
+    background: #151d32;
+    border: 1px solid #293550;
+    border-radius: 12px;
+}
+
+.submission-card h3 {
+    color: #ffffff;
+    margin-bottom: 12px;
+}
+
+.submission-card p {
+    color: #cbd5e1;
+    font-size: 14px;
+    margin-bottom: 9px;
+}
+
+.submission-card button {
+    margin-top: 12px;
+    padding: 10px 18px;
+    background: #6366f1;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.submission-card button:hover {
+    background: #4f46e5;
+}
+
+.submission-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.submission-status.pending {
+    color: #fbbf24;
+    background: #3b3018;
+}
+
+.submission-status.approved {
+    color: #4ade80;
+    background: #163525;
+}
+
+.submission-status.rejected {
+    color: #f87171;
+    background: #3b2028;
+}
+
+.instructor-feedback {
+    margin-top: 16px;
+    padding: 14px;
+    background: #202b43;
+    border-radius: 8px;
+}
+
+.instructor-feedback strong {
+    color: #a5b4fc;
+}
+
+.instructor-feedback p {
+    margin-top: 8px;
+}
+
+/* =================================
+   INSTRUCTOR REVIEW
+================================= */
+
+.submission-details {
+    margin-top: 18px;
+    padding: 15px;
+    background: #202b43;
+    border-radius: 8px;
+    color: #cbd5e1;
+}
+
+.submission-details summary {
+    cursor: pointer;
+    color: #a5b4fc;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.submission-details h4 {
+    color: #ffffff;
+    margin-top: 14px;
+    margin-bottom: 6px;
+}
+
+.submission-details pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+}
+
+.review-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.review-form label {
+    color: #cbd5e1;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.review-form textarea,
+.review-form select {
+    width: 100%;
+    padding: 12px;
+    background: #0b1020;
+    color: white;
+    border: 1px solid #293550;
+    border-radius: 8px;
+    font-family: Arial, sans-serif;
+}
+
+.review-form button {
+    padding: 11px 18px;
+    background: #6366f1;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.review-form button:hover {
+    background: #4f46e5;
+}
